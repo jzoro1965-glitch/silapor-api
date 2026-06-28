@@ -1,0 +1,509 @@
+{
+	"info": {
+		"_postman_id": "silapor-api-collection-2026",
+		"name": "SiLapor API",
+		"description": "Postman Collection untuk REST API SiLapor - Sistem Laporan Warga\n\nBase URL: http://127.0.0.1:8000\n\nAlur penggunaan:\n1. Register atau Login untuk mendapatkan token\n2. Copy token dari response login\n3. Set variable `token` atau paste di Authorization > Bearer Token\n4. Gunakan endpoint laporan",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string",
+			"description": "Isi dengan token dari response Login"
+		}
+	],
+	"item": [
+		{
+			"name": "🔐 Auth",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var json = pm.response.json();",
+									"if (json.token) {",
+									"    pm.collectionVariables.set('token', json.token);",
+									"    console.log('Token saved:', json.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\",\n    \"password\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						},
+						"description": "Mendaftarkan user baru.\n\nResponse sukses (201):\n- message: 'Registrasi berhasil'\n- token: Bearer token untuk digunakan di request selanjutnya\n- user: data user yang baru dibuat"
+					},
+					"response": [
+						{
+							"name": "Register - Sukses",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\",\n    \"password\": \"password123\"\n}"
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Registrasi berhasil\",\n    \"token\": \"1|abc123xyz...\",\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\",\n        \"role\": \"warga\",\n        \"created_at\": \"2026-06-27T10:00:00.000000Z\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var json = pm.response.json();",
+									"if (json.token) {",
+									"    pm.collectionVariables.set('token', json.token);",
+									"    console.log('Token saved:', json.token);",
+									"    pm.test('Login berhasil dan token tersimpan', function() {",
+									"        pm.response.to.have.status(200);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"warga@silapor.id\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						},
+						"description": "Login dan dapatkan Bearer Token.\n\nAkun tersedia untuk testing:\n- warga@silapor.id / password\n- petugas@silapor.id / password\n- admin@silapor.id / password\n- superadmin@silapor.id / password\n\nToken otomatis tersimpan ke variable {{token}}"
+					},
+					"response": [
+						{
+							"name": "Login - Sukses",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"warga@silapor.id\",\n    \"password\": \"password\"\n}"
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Login berhasil\",\n    \"token\": \"2|xYzAbC123...\",\n    \"user\": {\n        \"id\": 4,\n        \"name\": \"Budi Santoso\",\n        \"email\": \"warga@silapor.id\",\n        \"role\": \"warga\"\n    }\n}"
+						},
+						{
+							"name": "Login - Gagal (Wrong Password)",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"warga@silapor.id\",\n    \"password\": \"salah\"\n}"
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Email atau password salah\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Profile (Me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "me"]
+						},
+						"description": "Mendapatkan data profil user yang sedang login.\nMembutuhkan Bearer Token di header Authorization."
+					},
+					"response": [
+						{
+							"name": "Get Profile - Sukses",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"id\": 4,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"warga@silapor.id\",\n    \"role\": \"warga\",\n    \"email_verified_at\": null,\n    \"created_at\": \"2026-06-27T10:00:00.000000Z\",\n    \"updated_at\": \"2026-06-27T10:00:00.000000Z\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "logout"]
+						},
+						"description": "Logout dan menghapus token aktif."
+					},
+					"response": [
+						{
+							"name": "Logout - Sukses",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Logout berhasil\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "📋 Laporan",
+			"description": "Semua endpoint laporan membutuhkan autentikasi.\nPastikan header Authorization: Bearer {{token}} terisi.",
+			"item": [
+				{
+					"name": "Get All Laporan (Milik Sendiri)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/laporan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan"]
+						},
+						"description": "Mengambil semua laporan milik user yang sedang login.\nHanya laporan yang dibuat oleh user tersebut yang akan muncul."
+					},
+					"response": [
+						{
+							"name": "Get All Laporan - Sukses",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"user_id\": 4,\n            \"petugas_id\": null,\n            \"judul\": \"Jalan Berlubang di RT 03\",\n            \"deskripsi\": \"Terdapat lubang besar di Jalan Mawar RT 03\",\n            \"kategori\": \"Jalan\",\n            \"status\": \"pending\",\n            \"foto\": null,\n            \"catatan_admin\": null,\n            \"catatan_petugas\": null,\n            \"created_at\": \"2026-06-27T10:00:00.000000Z\",\n            \"updated_at\": \"2026-06-27T10:00:00.000000Z\"\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Create Laporan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"judul\": \"Lampu Jalan Mati di Gang Melati\",\n    \"deskripsi\": \"Lampu PJU di depan Gang Melati No. 5 sudah mati sejak seminggu lalu, sangat berbahaya saat malam hari.\",\n    \"kategori\": \"Lampu\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/laporan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan"]
+						},
+						"description": "Membuat laporan baru.\n\nField wajib:\n- judul (string)\n- deskripsi (string)\n- kategori: Jalan | Sampah | Lampu | Air | Lainnya\n\nField opsional:\n- foto (file image, max 2MB) — gunakan form-data jika upload foto"
+					},
+					"response": [
+						{
+							"name": "Create Laporan - Sukses",
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Laporan berhasil dibuat\",\n    \"data\": {\n        \"id\": 5,\n        \"user_id\": 4,\n        \"judul\": \"Lampu Jalan Mati di Gang Melati\",\n        \"deskripsi\": \"Lampu PJU di depan Gang Melati No. 5 sudah mati sejak seminggu lalu\",\n        \"kategori\": \"Lampu\",\n        \"status\": \"pending\",\n        \"foto\": null,\n        \"created_at\": \"2026-06-27T12:00:00.000000Z\",\n        \"updated_at\": \"2026-06-27T12:00:00.000000Z\"\n    }\n}"
+						},
+						{
+							"name": "Create Laporan - Validasi Gagal",
+							"status": "Unprocessable Content",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"The judul field is required.\",\n    \"errors\": {\n        \"judul\": [\"The judul field is required.\"],\n        \"deskripsi\": [\"The deskripsi field is required.\"],\n        \"kategori\": [\"The kategori field is required.\"]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Create Laporan dengan Foto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "judul",
+									"value": "Sampah Menumpuk di TPS Pasar",
+									"type": "text"
+								},
+								{
+									"key": "deskripsi",
+									"value": "Tumpukan sampah di TPS pasar sudah meluber ke jalan dan menimbulkan bau tidak sedap.",
+									"type": "text"
+								},
+								{
+									"key": "kategori",
+									"value": "Sampah",
+									"type": "text"
+								},
+								{
+									"key": "foto",
+									"type": "file",
+									"src": "",
+									"description": "Upload file gambar (JPG/PNG, max 2MB)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/laporan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan"]
+						},
+						"description": "Membuat laporan dengan foto menggunakan form-data.\nGanti Content-Type menjadi multipart/form-data (otomatis saat pakai form-data di Postman)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Detail Laporan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/laporan/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan", "1"]
+						},
+						"description": "Mengambil detail satu laporan berdasarkan ID.\nHanya bisa mengakses laporan milik sendiri. Jika ID bukan milik user, akan dapat 404."
+					},
+					"response": [
+						{
+							"name": "Get Detail - Sukses",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"data\": {\n        \"id\": 1,\n        \"user_id\": 4,\n        \"petugas_id\": 3,\n        \"judul\": \"Jalan Berlubang di RT 03\",\n        \"deskripsi\": \"Terdapat lubang besar di Jalan Mawar RT 03\",\n        \"kategori\": \"Jalan\",\n        \"status\": \"diproses\",\n        \"foto\": null,\n        \"catatan_admin\": \"Sudah dikonfirmasi.\",\n        \"catatan_petugas\": \"Sedang dalam proses perbaikan.\",\n        \"created_at\": \"2026-06-27T10:00:00.000000Z\",\n        \"updated_at\": \"2026-06-27T11:30:00.000000Z\"\n    }\n}"
+						},
+						{
+							"name": "Get Detail - Not Found",
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Laporan] 999\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Laporan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"judul\": \"Jalan Berlubang di RT 03 - Update\",\n    \"deskripsi\": \"Lubang semakin besar dan berbahaya, mohon segera ditangani.\",\n    \"kategori\": \"Jalan\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/laporan/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan", "1"]
+						},
+						"description": "Memperbarui laporan berdasarkan ID.\nHanya bisa update laporan milik sendiri."
+					},
+					"response": [
+						{
+							"name": "Update Laporan - Sukses",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Laporan berhasil diupdate\",\n    \"data\": {\n        \"id\": 1,\n        \"judul\": \"Jalan Berlubang di RT 03 - Update\",\n        \"deskripsi\": \"Lubang semakin besar dan berbahaya, mohon segera ditangani.\",\n        \"kategori\": \"Jalan\",\n        \"status\": \"pending\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Laporan",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/laporan/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan", "1"]
+						},
+						"description": "Menghapus laporan berdasarkan ID.\nFoto juga ikut dihapus dari storage jika ada."
+					},
+					"response": [
+						{
+							"name": "Delete Laporan - Sukses",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Laporan berhasil dihapus\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "⚠️ Error Responses",
+			"item": [
+				{
+					"name": "Unauthenticated (No Token)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/laporan",
+							"host": ["{{base_url}}"],
+							"path": ["api", "laporan"]
+						},
+						"description": "Contoh request tanpa token — akan dapat 401 Unauthenticated."
+					},
+					"response": [
+						{
+							"name": "401 Unauthenticated",
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+						}
+					]
+				}
+			]
+		}
+	]
+}
